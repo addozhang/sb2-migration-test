@@ -216,13 +216,14 @@ public class StreamController {
         jdk8.put("isBlankWorkaround", blankString.trim().isEmpty()); // JDK 8 workaround for isBlank
         
         // Multi-line string - JDK 8 pattern (concatenation)
-        String multiLine = "Line 1\n" +
-                "Line 2\n" +
-                "Line 3";
+        String multiLine = """
+                Line 1
+                Line 2
+                Line 3""";
         jdk8.put("multiLine", multiLine);
         
         // String format - works in all versions
-        String formatted = String.format("User %s has %d orders", "john", 5);
+        String formatted = "User %s has %d orders".formatted("john", 5);
         jdk8.put("formatted", formatted);
         
         response.put("jdk8", jdk8);

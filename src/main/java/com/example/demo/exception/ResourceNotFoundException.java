@@ -9,7 +9,7 @@ public class ResourceNotFoundException extends RuntimeException {
     private final Object resourceId;
 
     public ResourceNotFoundException(String resourceName, Object resourceId) {
-        super(String.format("%s not found with id: %s", resourceName, resourceId));
+        super("%s not found with id: %s".formatted(resourceName, resourceId));
         this.resourceName = resourceName;
         this.resourceId = resourceId;
     }

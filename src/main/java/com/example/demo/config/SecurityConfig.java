@@ -3,12 +3,15 @@ package com.example.demo.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+
+import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
  * Security configuration using WebSecurityConfigurerAdapter.
@@ -21,7 +24,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  */
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+public class SecurityConfig {
 
     /**
      * Configure HTTP security.
@@ -30,32 +33,31 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
      * - authorizeRequests() (SB3: authorizeHttpRequests())
      * - antMatchers() (SB3: requestMatchers())
      */
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // Disable CSRF for API endpoints
-            .csrf().disable()
-            
-            // Authorization configuration using SB2 patterns
-            .authorizeRequests()
-                // Actuator endpoints are public
-                .antMatchers("/actuator/**").permitAll()
-                // H2 console is public (for development)
-                .antMatchers("/h2-console/**").permitAll()
-                // DELETE on users requires ADMIN role
-                .antMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
-                // All other API endpoints require authentication
-                .antMatchers("/api/**").authenticated()
-                // Any other request is permitted
-                .anyRequest().permitAll()
-            .and()
-            
-            // Enable HTTP Basic authentication
-            .httpBasic()
-            .and()
-            
-            // Allow frames for H2 console
-            .headers().frameOptions().sameOrigin();
+                // Disable CSRF for API endpoints
+                .csrf(csrf -> csrf.disable())
+
+                // Authorization configuration using SB2 patterns
+                .authorizeHttpRequests(requests -> requests
+                        // Actuator endpoints are public
+                        .requestMatchers("/actuator/**").permitAll()
+                        // H2 console is public (for development)
+                        .requestMatchers("/h2-console/**").permitAll()
+                        // DELETE on users requires ADMIN role
+                        .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
+                        // All other API endpoints require authentication
+                        .requestMatchers("/api/**").authenticated()
+                        // Any other request is permitted
+                        .anyRequest().permitAll())
+
+                // Enable HTTP Basic authentication
+                .httpBasic(withDefaults())
+
+                // Allow frames for H2 console
+                .headers(headers -> headers.frameOptions(options -> options.sameOrigin()));
+        return http.build();
     }
 
     /**
@@ -63,18 +65,20 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
      * 
      * Uses SB2 pattern with AuthenticationManagerBuilder.
      */
-    @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        auth.inMemoryAuthentication()
-            // Regular user
-            .withUser("user")
+    @Bean
+    InMemoryUserDetailsManager inMemoryAuthManager() throws Exception {
+        return new InMemoryUserDetailsManager(
+            User.builder()
+                .username("user")
                 .password(passwordEncoder().encode("password"))
                 .roles("USER")
-            .and()
-            // Admin user
-            .withUser("admin")
+                .build(),
+            User.builder()
+                .username("admin")
                 .password(passwordEncoder().encode("admin"))
-                .roles("ADMIN", "USER");
+                .roles("ADMIN", "USER")
+                .build()
+        );
     }
 
     /**

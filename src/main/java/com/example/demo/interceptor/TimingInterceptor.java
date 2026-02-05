@@ -3,11 +3,11 @@ package com.example.demo.interceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Timing interceptor that logs request processing time.
@@ -18,7 +18,7 @@ import javax.servlet.http.HttpServletResponse;
  * - Uses jakarta.servlet.* instead of javax.servlet.*
  */
 @Component
-public class TimingInterceptor extends HandlerInterceptorAdapter {
+public class TimingInterceptor implements HandlerInterceptor {
 
     private static final Logger logger = LoggerFactory.getLogger(TimingInterceptor.class);
     
