@@ -1,0 +1,20 @@
+-------------------------------------------------------------------------------
+Test set: com.example.demo.repository.OrderRepositoryTest
+-------------------------------------------------------------------------------
+Tests run: 9, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 0.369 s <<< FAILURE! - in com.example.demo.repository.OrderRepositoryTest
+findByStatusWithUser_ReturnsOrdersWithUser  Time elapsed: 0.058 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <orderuser> but was: <admin>
+	at com.example.demo.repository.OrderRepositoryTest.findByStatusWithUser_ReturnsOrdersWithUser(OrderRepositoryTest.java:157)
+
+findExpensiveOrders_ReturnsOrdersAboveThreshold  Time elapsed: 0.039 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <5>
+	at com.example.demo.repository.OrderRepositoryTest.findExpensiveOrders_ReturnsOrdersAboveThreshold(OrderRepositoryTest.java:138)
+
+findByStatus_ReturnsFilteredOrders  Time elapsed: 0.057 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <4>
+	at com.example.demo.repository.OrderRepositoryTest.findByStatus_ReturnsFilteredOrders(OrderRepositoryTest.java:81)
+
+findAll_WithPagination_ReturnsCorrectPage  Time elapsed: 0.043 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <5> but was: <11>
+	at com.example.demo.repository.OrderRepositoryTest.findAll_WithPagination_ReturnsCorrectPage(OrderRepositoryTest.java:212)
+

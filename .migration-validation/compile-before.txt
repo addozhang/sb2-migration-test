@@ -1,0 +1,26 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.example:sb2-migration-test[0;1m >-------------------[m
+[[1;34mINFO[m] [1mBuilding sb2-migration-test 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-clean-plugin:3.2.0:clean[m [1m(default-clean)[m @ [36msb2-migration-test[0;1m ---[m
+[[1;34mINFO[m] Deleting /home/addo/sb2-migration-test/target
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.2.0:resources[m [1m(default-resources)[m @ [36msb2-migration-test[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered properties files.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.10.1:compile[m [1m(default-compile)[m @ [36msb2-migration-test[0;1m ---[m
+[[1;34mINFO[m] Changes detected - recompiling the module!
+[[1;34mINFO[m] Compiling 17 source files to /home/addo/sb2-migration-test/target/classes
+[[1;34mINFO[m] /home/addo/sb2-migration-test/src/main/java/com/example/demo/interceptor/TimingInterceptor.java: Some input files use or override a deprecated API.
+[[1;34mINFO[m] /home/addo/sb2-migration-test/src/main/java/com/example/demo/interceptor/TimingInterceptor.java: Recompile with -Xlint:deprecation for details.
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  4.231 s
+[[1;34mINFO[m] Finished at: 2026-02-05T01:21:25Z
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

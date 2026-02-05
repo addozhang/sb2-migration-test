@@ -116,7 +116,7 @@ git commit -m "feat: <description of what you implemented>"
 
 ## Operational Learnings
 
-*Update this section as you discover patterns, gotchas, or useful tips during development.*
+*Updated during implementation - 2026-02-05*
 
 ### Common Issues
 
@@ -129,12 +129,66 @@ git commit -m "feat: <description of what you implemented>"
 **Issue**: Security blocks all endpoints
 **Solution**: In SecurityConfig, ensure .antMatchers("/actuator/**").permitAll() comes before .anyRequest().authenticated()
 
+**Issue**: H2 and PostgreSQL dialect conflict
+**Solution**: Use spring.jpa.defer-datasource-initialization=true to ensure schema is created before data.sql runs
+
+**Issue**: "order" table creation fails
+**Solution**: Use @Table(name = "orders") since "order" is a reserved SQL keyword
+
 ### Best Practices Discovered
 
 - Always use constructor injection for services
 - Mock external dependencies (RestTemplate) in tests
 - Use @Transactional on test methods for automatic rollback
 - H2 in-memory DB perfect for @DataJpaTest
+- Use @WithMockUser for controller security tests
+- Use @MockBean to mock service dependencies in @WebMvcTest
+- Use csrf() in MockMvc POST/PUT/DELETE requests when CSRF is enabled
+
+### Migration Markers Created
+
+The following patterns are used intentionally for migration testing:
+
+| Pattern | Location | Migration Change |
+|---------|----------|-----------------|
+| `import javax.servlet.*` | Filter, Interceptor, Controllers | `jakarta.servlet.*` |
+| `import javax.persistence.*` | Entity classes | `jakarta.persistence.*` |
+| `import javax.validation.*` | Entity, Controllers | `jakarta.validation.*` |
+| `import javax.annotation.*` | Services | `jakarta.annotation.*` |
+| `extends WebSecurityConfigurerAdapter` | SecurityConfig | `@Bean SecurityFilterChain` |
+| `authorizeRequests()` | SecurityConfig | `authorizeHttpRequests()` |
+| `antMatchers()` | SecurityConfig | `requestMatchers()` |
+| `extends HandlerInterceptorAdapter` | TimingInterceptor | `implements HandlerInterceptor` |
+| `PostgreSQL10Dialect` | application.properties | `PostgreSQLDialect` |
+| `spring.datasource.data` | application.properties | `spring.sql.init.data-locations` |
+| `server.max-http-header-size` | application.properties | `server.max-http-request-header-size` |
+
+### JDK 8 Patterns Used
+
+These JDK 8 patterns should be updated when migrating to JDK 21:
+
+```java
+// JDK 8: Use Collectors.toList()
+list.stream().collect(Collectors.toList());
+// JDK 16+: Use toList()
+list.stream().toList();
+
+// JDK 8: String repetition with loop
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 5; i++) sb.append("text");
+// JDK 11+: Use repeat()
+"text".repeat(5);
+
+// JDK 8: Check blank string
+str.trim().isEmpty();
+// JDK 11+: Use isBlank()
+str.isBlank();
+
+// JDK 8: Mutable list creation
+new ArrayList<>(Arrays.asList("a", "b", "c"));
+// JDK 9+: Use List.of() for immutable
+List.of("a", "b", "c");
+```
 
 ### Code Patterns
 

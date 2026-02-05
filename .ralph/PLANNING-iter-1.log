@@ -1,0 +1,186 @@
+[0m
+> build · claude-opus-4.5
+[0m
+[0m→ [0mRead specs/project-structure.md
+[0m→ [0mRead specs/features.md
+[0m→ [0mRead specs/endpoints.md
+I'll start by reading all the specification files to understand the project requirements before creating the implementation plan.
+[0m→ [0mRead AGENTS.md
+Now I have a comprehensive understanding of the project requirements. Let me create a detailed implementation plan.
+[0m→ [0mRead IMPLEMENTATION_PLAN.md
+[0m→ [0mRead IMPLEMENTATION_PLAN.md
+I see that a comprehensive implementation plan already exists in the file. It was recently updated and is more detailed than my initial draft. Let me review it and add any missing elements or improvements based on my analysis.
+[0m
+[0m← [0mEdit IMPLEMENTATION_PLAN.md
+Index: /home/addo/sb2-migration-test/IMPLEMENTATION_PLAN.md
+===================================================================
+--- /home/addo/sb2-migration-test/IMPLEMENTATION_PLAN.md
++++ /home/addo/sb2-migration-test/IMPLEMENTATION_PLAN.md
+@@ -792,5 +792,124 @@
+ - [ ] `mvn clean compile` succeeds
+ 
+ ---
+ 
+-**PLANNING_COMPLETE**
++---
++
++## Key Migration Markers Reference
++
++These patterns are **intentionally** used to enable migration testing:
++
++| Category | SB2 Pattern | SB3 Migration |
++|----------|-------------|---------------|
++| **Namespace** | `import javax.servlet.*` | `import jakarta.servlet.*` |
++| **Namespace** | `import javax.persistence.*` | `import jakarta.persistence.*` |
++| **Namespace** | `import javax.validation.*` | `import jakarta.validation.*` |
++| **Security** | `extends WebSecurityConfigurerAdapter` | `@Bean SecurityFilterChain` |
++| **Security** | `authorizeRequests()` | `authorizeHttpRequests()` |
++| **Security** | `antMatchers()` | `requestMatchers()` |
++| **MVC** | `extends HandlerInterceptorAdapter` | `implements HandlerInterceptor` |
++| **Hibernate** | `PostgreSQL10Dialect` | `PostgreSQLDialect` |
++| **Properties** | `server.max-http-header-size` | `server.max-http-request-header-size` |
++| **Properties** | `spring.datasource.data` | `spring.sql.init.data-locations` |
++| **Properties** | `spring.datasource.initialization-mode` | `spring.sql.init.mode` |
++| **JDK** | `Stream.collect(Collectors.toList())` | `Stream.toList()` |
++| **JDK** | Manual String loops | `String.repeat()`, `String.isBlank()` |
++
++---
++
++## Task Dependency Graph (Visual)
++
++```
++Phase 1: Scaffold
++┌────────────────────────────────────────────────────────┐
++│  Task 1.1 (Dirs) ──> Task 1.2 (pom.xml) ──────────┐   │
++│                           │                        │   │
++│                           v                        │   │
++│                      Task 1.3 (props)              │   │
++│                           │                        │   │
++│                           v                        v   │
++│                      Task 1.4 (DemoApp) <──────────┘   │
++└────────────────────────────────────────────────────────┘
++                            │
++                            v
++Phase 2: Entities & Repositories
++┌────────────────────────────────────────────────────────┐
++│                      Task 2.1 (User)                   │
++│                     /            \                     │
++│                    v              v                    │
++│           Task 2.2 (Order)    Task 2.4 (UserRepo)     │
++│              |                    |                    │
++│              v                    v                    │
++│           Task 2.3 (Enum)     Task 2.5 (OrderRepo)    │
++│              |                    |                    │
++│              └────────┬───────────┘                    │
++│                       v                                │
++│                   Task 2.6 (data.sql)                  │
++└────────────────────────────────────────────────────────┘
++                            │
++                            v
++Phase 3: Exceptions
++┌────────────────────────────────────────────────────────┐
++│  Task 3.1 (ResourceNotFound) ──> Task 3.2 (Handler)   │
++└────────────────────────────────────────────────────────┘
++                            │
++                            v
++Phase 4: Services
++┌────────────────────────────────────────────────────────┐
++│  Task 4.3 (RestTemplate)                               │
++│        │                                               │
++│        v                                               │
++│  Task 4.1 (UserService) ──> Task 4.2 (OrderService)   │
++└────────────────────────────────────────────────────────┘
++                            │
++                            v
++Phase 5: Controllers
++┌────────────────────────────────────────────────────────┐
++│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │
++│  │ Task 5.1    │  │ Task 5.2    │  │ Task 5.3    │    │
++│  │ UserCtrl    │  │ OrderCtrl   │  │ StreamCtrl  │    │
++│  └─────────────┘  └─────────────┘  └─────────────┘    │
++│          │               │               │             │
++│          └───────────────┴───────────────┘             │
++└────────────────────────────────────────────────────────┘
++                            │
++                            v
++Phase 6-8: Security, Interceptors, Filters
++┌────────────────────────────────────────────────────────┐
++│  Task 6.1 (Security) ──> Task 7.1 (Interceptor) ──>   │
++│                          Task 7.2 (MvcConfig)   ──>   │
++│                          Task 8.1 (Filter)            │
++└────────────────────────────────────────────────────────┘
++                            │
++                            v
++Phase 9: Testing
++┌────────────────────────────────────────────────────────┐
++│  ┌────────────────┐ ┌────────────────┐ ┌────────────┐ │
++│  │ Task 9.1       │ │ Task 9.5       │ │ Task 9.7   │ │
++│  │ AppTests       │ │ UserSvcTest    │ │ UserRepo   │ │
++│  └────────────────┘ └────────────────┘ │ Test       │ │
++│  ┌────────────────┐ ┌────────────────┐ └────────────┘ │
++│  │ Task 9.2       │ │ Task 9.6       │ ┌────────────┐ │
++│  │ UserCtrlTest   │ │ OrderSvcTest   │ │ Task 9.8   │ │
++│  └────────────────┘ └────────────────┘ │ OrderRepo  │ │
++│  ┌────────────────┐                    │ Test       │ │
++│  │ Task 9.3       │                    └────────────┘ │
++│  │ OrderCtrlTest  │                                   │
++│  └────────────────┘                                   │
++│  ┌────────────────┐                                   │
++│  │ Task 9.4       │                                   │
++│  │ StreamCtrlTest │                                   │
++│  └────────────────┘                                   │
++└────────────────────────────────────────────────────────┘
++                            │
++                            v
++Phase 10: Validation
++┌────────────────────────────────────────────────────────┐
++│  Task 10.1 (Tests) ──> Task 10.2 (Verify) ──>         │
++│  Task 10.3 (Run App) ──> Task 10.4 (validate.sh)      │
++└────────────────────────────────────────────────────────┘
++```
++
++---
++
++STATUS: PLANNING_COMPLETE
+
+[0m
+The implementation plan is now complete and comprehensive. Here's a summary of what the plan contains:
+
+## Implementation Plan Summary
+
+The `IMPLEMENTATION_PLAN.md` file now contains a detailed roadmap with:
+
+### 10 Phases, 34 Tasks
+
+| Phase | Description | Tasks |
+|-------|-------------|-------|
+| 1 | Project Scaffold | 4 tasks (dirs, pom.xml, properties, main class) |
+| 2 | Entities & Repositories | 6 tasks (User, Order, Enum, Repos, data.sql) |
+| 3 | Exception Handling | 2 tasks (ResourceNotFoundException, GlobalHandler) |
+| 4 | Services | 3 tasks (UserService, OrderService, RestTemplate) |
+| 5 | Controllers | 3 tasks (User, Order, Stream endpoints) |
+| 6 | Security | 1 task (WebSecurityConfigurerAdapter config) |
+| 7 | Interceptors & MVC | 2 tasks (TimingInterceptor, WebMvcConfig) |
+| 8 | Filters | 1 task (LoggingFilter with javax.servlet) |
+| 9 | Testing | 8 tasks (controller, service, repository tests) |
+| 10 | Validation | 4 tasks (verify patterns, run app, create script) |
+
+### Key Features
+
+- **Dependency graph** showing task execution order
+- **Spring Boot 2 patterns** explicitly documented (WebSecurityConfigurerAdapter, antMatchers, etc.)
+- **JDK 8 constraints** with examples of what NOT to use
+- **Risk assessment** for high/medium/low risk items
+- **Migration markers table** showing SB2 -> SB3 transformations
+- **Verification commands** for each critical pattern
+- **Estimated time**: ~3.5 hours total
+
+### Critical Constraints Tracked
+
+- All `javax.*` imports (no jakarta)
+- WebSecurityConfigurerAdapter pattern
+- HandlerInterceptorAdapter pattern  
+- PostgreSQL10Dialect in properties
+- JDK 8-compatible stream/optional patterns
+
+The plan is now marked with `STATUS: PLANNING_COMPLETE` and ready for the implementation phase.
