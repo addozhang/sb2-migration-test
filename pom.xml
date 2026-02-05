@@ -60,11 +60,13 @@
         </dependency>
         
         <!-- PostgreSQL (for Dialect test - runtime) -->
+        <!--
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
+        -->
         
         <!-- Test dependencies -->
         <dependency>
