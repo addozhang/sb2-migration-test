@@ -1,5 +1,19 @@
 ---
 type: specs.openrewrite.org/v1beta/recipe
+name: com.example.recipes.FixHttpComponents5VersionMismatch
+displayName: Fix Apache HttpComponents 5 version mismatch
+description: >
+  Aligns httpcore5 version with httpclient5 5.4.x.
+  httpclient5 5.4.x requires httpcore5 5.3.x; this recipe sets httpcore5.version to 5.3.4.
+recipeList:
+  - org.openrewrite.maven.ChangePropertyValue:
+      key: httpcore5.version
+      newValue: 5.3.4
+      addIfMissing: true
+
+
+---
+type: specs.openrewrite.org/v1beta/recipe
 name: com.example.recipes.MigrateCommonLibV2
 displayName: Migrate com.example.common-lib from v1 to v2
 description: Migrates deprecated ApiResponse to ApiResult, @RequireLogin to @Authenticated, and StringUtil to Spring StringUtils.

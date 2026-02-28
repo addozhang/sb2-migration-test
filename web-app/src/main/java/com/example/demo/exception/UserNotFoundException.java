@@ -13,7 +13,7 @@ public class UserNotFoundException extends RuntimeException {
     }
 
     public int getStatusCode() {
-        return cause.getStatus().value();  // SB2: getStatus() → SB3: getStatusCode()
+        return cause.getStatusCode().value();  // SB2: getStatus() → SB3: getStatusCode()
     }
 
     public String getReason() {
